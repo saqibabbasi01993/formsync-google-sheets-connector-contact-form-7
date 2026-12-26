@@ -1,6 +1,6 @@
 <?php
 /**
- * Immutable, CF7-independent description of one submission destined for one
+ * Read-only, CF7-independent description of one submission destined for one
  * integration. The sync layer only sees this object, so a future retry queue or
  * another form plugin can feed the same pipeline.
  *
@@ -45,20 +45,21 @@ final class Submission_Payload {
 	private $field_names;
 
 	/**
-	 * Normalized values keyed by source (field:name or meta:key).
+	 * Normalized values keyed by source (field:name or meta:key). A value may be a
+	 * Closure returning a string, which runs only when the value is really written.
 	 *
-	 * @var array<string,string>
+	 * @var array<string,string|\Closure>
 	 */
 	private $values;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param int                  $form_id     Form ID.
-	 * @param string               $form_title  Form title.
-	 * @param string               $key         64-char submission key.
-	 * @param string[]             $field_names Field names currently in the form.
-	 * @param array<string,string> $values      Values keyed by source ("field:x", "meta:y").
+	 * @param int      $form_id     Form ID.
+	 * @param string   $form_title  Form title.
+	 * @param string   $key         64-char submission key.
+	 * @param string[] $field_names Field names currently in the form.
+	 * @param array    $values      Values keyed by source ("field:x", "meta:y"): strings, or Closures returning a string.
 	 */
 	public function __construct( int $form_id, string $form_title, string $key, array $field_names, array $values ) {
 		$this->form_id     = $form_id;
@@ -120,6 +121,11 @@ final class Submission_Payload {
 	 * @return string
 	 */
 	public function value( string $source ): string {
-		return $this->values[ $source ] ?? '';
+		$value = $this->values[ $source ] ?? '';
+		if ( $value instanceof \Closure ) {
+			$value                   = (string) $value();
+			$this->values[ $source ] = $value;
+		}
+		return $value;
 	}
 }

@@ -273,8 +273,8 @@ final class CF7_Integration {
 				'i18n'    => array(
 					'loadingSpreadsheets' => __( 'Loading spreadsheets…', 'formsync-google-sheets-connector-contact-form-7' ),
 					'loadingWorksheets'   => __( 'Loading worksheets…', 'formsync-google-sheets-connector-contact-form-7' ),
-					'chooseSpreadsheet'   => __( '— Select a spreadsheet —', 'formsync-google-sheets-connector-contact-form-7' ),
-					'chooseWorksheet'     => __( '— Select a worksheet —', 'formsync-google-sheets-connector-contact-form-7' ),
+					'chooseSpreadsheet'   => __( 'Select a spreadsheet', 'formsync-google-sheets-connector-contact-form-7' ),
+					'chooseWorksheet'     => __( 'Select a worksheet', 'formsync-google-sheets-connector-contact-form-7' ),
 					/* translators: %d: number of spreadsheets. */
 					'spreadsheetsLoaded'  => __( '%d spreadsheets loaded.', 'formsync-google-sheets-connector-contact-form-7' ),
 					'noSpreadsheets'      => __( 'No spreadsheets are shared with the service account yet. Share a spreadsheet with it, then select Refresh.', 'formsync-google-sheets-connector-contact-form-7' ),

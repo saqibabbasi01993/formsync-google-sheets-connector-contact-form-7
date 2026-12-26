@@ -102,7 +102,7 @@ $skfss_status      = $skfss_integration ? $skfss_integration->last_sync_status()
 				<th scope="row"><label for="skfss-spreadsheet"><?php esc_html_e( 'Google Spreadsheet', 'formsync-google-sheets-connector-contact-form-7' ); ?></label></th>
 				<td>
 					<select id="skfss-spreadsheet" name="skfss[spreadsheet_id]" class="skfss-select">
-						<option value=""><?php esc_html_e( '— Select a spreadsheet —', 'formsync-google-sheets-connector-contact-form-7' ); ?></option>
+						<option value=""><?php esc_html_e( 'Select a spreadsheet', 'formsync-google-sheets-connector-contact-form-7' ); ?></option>
 						<?php if ( ! $skfss_is_manual && '' !== $skfss_config['spreadsheet_id'] ) : ?>
 							<option value="<?php echo esc_attr( $skfss_config['spreadsheet_id'] ); ?>" selected="selected"><?php echo esc_html( '' !== $skfss_config['spreadsheet_name'] ? $skfss_config['spreadsheet_name'] : $skfss_config['spreadsheet_id'] ); ?></option>
 						<?php endif; ?>
@@ -117,7 +117,7 @@ $skfss_status      = $skfss_integration ? $skfss_integration->last_sync_status()
 				<th scope="row"><label for="skfss-worksheet"><?php esc_html_e( 'Worksheet', 'formsync-google-sheets-connector-contact-form-7' ); ?></label></th>
 				<td>
 					<select id="skfss-worksheet" name="skfss[worksheet_id]" class="skfss-select">
-						<option value=""><?php esc_html_e( '— Select a worksheet —', 'formsync-google-sheets-connector-contact-form-7' ); ?></option>
+						<option value=""><?php esc_html_e( 'Select a worksheet', 'formsync-google-sheets-connector-contact-form-7' ); ?></option>
 						<?php if ( ! $skfss_is_manual && '' !== $skfss_config['worksheet_id'] ) : ?>
 							<option value="<?php echo esc_attr( $skfss_config['worksheet_id'] ); ?>" data-title="<?php echo esc_attr( $skfss_config['worksheet_name'] ); ?>" selected="selected"><?php echo esc_html( $skfss_config['worksheet_name'] ); ?></option>
 						<?php endif; ?>
@@ -190,7 +190,7 @@ $skfss_status      = $skfss_integration ? $skfss_integration->last_sync_status()
 				<?php endfor; ?>
 			</select>
 		</p>
-		<p class="description"><?php esc_html_e( 'New submissions are inserted directly below these rows, and the rows themselves are never moved or changed. Use this if you have title or note rows under the header. Example: 3 keeps rows 1–3 in place and puts each new submission in row 4. With "Same as the sheet\'s frozen rows", freeze the rows in Google Sheets (View → Freeze); if nothing is frozen, only row 1 is kept. Changes to frozen rows can take up to 10 minutes to be noticed, or select Refresh above.', 'formsync-google-sheets-connector-contact-form-7' ); ?></p>
+		<p class="description"><?php esc_html_e( 'New submissions are inserted directly below these rows, and the rows themselves are never moved or changed. Use this if you have title or note rows under the header. Example: 3 keeps rows 1 to 3 in place and puts each new submission in row 4. With "Same as the sheet\'s frozen rows", freeze the rows in Google Sheets (View → Freeze); if nothing is frozen, only row 1 is kept. Changes to frozen rows can take up to 10 minutes to be noticed, or select Refresh above.', 'formsync-google-sheets-connector-contact-form-7' ); ?></p>
 	</div>
 	<p class="description"><?php esc_html_e( 'With "newest first", older rows move down when a submission is added. Row 1 always holds the column headers used for field matching.', 'formsync-google-sheets-connector-contact-form-7' ); ?></p>
 

@@ -19,6 +19,13 @@ defined( 'ABSPATH' ) || exit;
 final class Field_Mapper {
 
 	/**
+	 * Levels of certainty when matching a field to a header.
+	 */
+	const MATCH_IDENTICAL  = 1;
+	const MATCH_NORMALIZED = 2;
+	const MATCH_PARTIAL    = 3;
+
+	/**
 	 * CF7 tag types that never carry user data worth storing.
 	 */
 	const EXCLUDED_TYPES = array( 'submit', 'captchac', 'captchar', 'quiz', 'recaptcha', 'hcaptcha', 'turnstile', 'stripe' );
@@ -162,8 +169,25 @@ final class Field_Mapper {
 	public function resolve_columns( Integration $integration, array $field_names, array $headers ): array {
 		$auto    = 'auto' === $integration->mapping_mode();
 		$mapping = $this->normalize_mapping( $integration->mapping(), $field_names, array(), $auto );
-		$used    = array();
+		$matches = array();
 		$columns = array();
+
+		if ( $auto ) {
+			// Metadata always uses its own column names, so no field may take those.
+			$names    = array();
+			$reserved = array();
+			foreach ( $mapping as $row ) {
+				if ( empty( $row['enabled'] ) ) {
+					continue;
+				}
+				if ( 0 === strpos( $row['source'], 'field:' ) ) {
+					$names[] = substr( $row['source'], 6 );
+				} else {
+					$reserved[] = $row['column'];
+				}
+			}
+			$matches = $this->suggest_mapping( $names, $headers, $reserved );
+		}
 
 		foreach ( $mapping as $row ) {
 			if ( empty( $row['enabled'] ) ) {
@@ -171,12 +195,10 @@ final class Field_Mapper {
 			}
 			$column = $row['column'];
 			if ( $auto && 0 === strpos( $row['source'], 'field:' ) ) {
-				$name    = substr( $row['source'], 6 );
-				$matched = $this->match_header( $name, $headers, $used );
-				$column  = '' !== $matched ? $matched : $name;
+				$name   = substr( $row['source'], 6 );
+				$column = '' !== ( $matches[ $name ] ?? '' ) ? $matches[ $name ] : $name;
 			}
-			$used[ self::header_key( $column ) ] = true;
-			$columns[]                           = array(
+			$columns[] = array(
 				'source' => $row['source'],
 				'column' => $column,
 			);
@@ -185,35 +207,53 @@ final class Field_Mapper {
 	}
 
 	/**
-	 * Suggests a header for each field (used by the "Match with sheet headers" button).
+	 * Finds a header for each field (automatic mapping and the "Match with sheet
+	 * headers" button).
+	 *
+	 * Certain matches are handed out before uncertain ones, whatever the order of the
+	 * fields in the form: first headers identical to the field name, then headers that
+	 * are equal after normalizing, then single partial matches. Otherwise "your-name"
+	 * could take the "First Name" column before "first-name" gets its turn.
 	 *
 	 * @param string[] $field_names Field names.
 	 * @param string[] $headers     Sheet headers.
+	 * @param string[] $reserved    Column names no field may take (metadata columns).
 	 * @return array<string,string> field => header ('' when no confident match).
 	 */
-	public function suggest_mapping( array $field_names, array $headers ): array {
-		$used        = array();
-		$suggestions = array();
-		foreach ( $field_names as $name ) {
-			$match                = $this->match_header( $name, $headers, $used );
-			$suggestions[ $name ] = $match;
-			if ( '' !== $match ) {
-				$used[ self::header_key( $match ) ] = true;
+	public function suggest_mapping( array $field_names, array $headers, array $reserved = array() ): array {
+		$used = array();
+		foreach ( $reserved as $column ) {
+			$used[ self::header_key( (string) $column ) ] = true;
+		}
+
+		$suggestions = array_fill_keys( $field_names, '' );
+		foreach ( array( self::MATCH_IDENTICAL, self::MATCH_NORMALIZED, self::MATCH_PARTIAL ) as $level ) {
+			foreach ( $field_names as $name ) {
+				if ( '' !== $suggestions[ $name ] ) {
+					continue;
+				}
+				$match = $this->match_header( (string) $name, $headers, $used, $level );
+				if ( '' !== $match ) {
+					$suggestions[ $name ]               = $match;
+					$used[ self::header_key( $match ) ] = true;
+				}
 			}
 		}
 		return $suggestions;
 	}
 
 	/**
-	 * Finds the best header for a field name: exact normalized match first, then a
-	 * single unambiguous containment match ("your-email" ~ "Email Address").
+	 * Finds a free header for a field name at one level of certainty: identical name,
+	 * equal after normalizing ("your-email" = "Email"), or a single unambiguous
+	 * partial match ("your-email" ~ "Email Address").
 	 *
 	 * @param string             $field   Field name.
 	 * @param string[]           $headers Headers.
 	 * @param array<string,bool> $used    Header keys already taken.
+	 * @param int                $level   One of the MATCH_* constants.
 	 * @return string Header or ''.
 	 */
-	public function match_header( string $field, array $headers, array $used = array() ): string {
+	private function match_header( string $field, array $headers, array $used, int $level ): string {
 		$target = self::normalize( $field );
 		if ( '' === $target ) {
 			return '';
@@ -225,9 +265,18 @@ final class Field_Mapper {
 			if ( '' === trim( $header ) || isset( $used[ self::header_key( $header ) ] ) ) {
 				continue;
 			}
+			if ( self::MATCH_IDENTICAL === $level ) {
+				if ( self::header_key( $header ) === self::header_key( $field ) ) {
+					return $header;
+				}
+				continue;
+			}
 			$normalized = self::normalize( Formula_Guard::unprotect( $header ) );
-			if ( $normalized === $target ) {
-				return $header;
+			if ( self::MATCH_NORMALIZED === $level ) {
+				if ( $normalized === $target ) {
+					return $header;
+				}
+				continue;
 			}
 			if ( strlen( $target ) >= 3 && strlen( $normalized ) >= 3 && ( false !== strpos( $normalized, $target ) || false !== strpos( $target, $normalized ) ) ) {
 				$candidates[] = $header;

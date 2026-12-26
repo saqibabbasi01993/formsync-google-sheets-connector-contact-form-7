@@ -63,6 +63,16 @@ final class Integration {
 	}
 
 	/**
+	 * Form title when the integration was last saved. Used as a fallback when the
+	 * form itself no longer exists.
+	 *
+	 * @return string
+	 */
+	public function title(): string {
+		return (string) ( $this->data['title'] ?? '' );
+	}
+
+	/**
 	 * Whether the integration is enabled.
 	 *
 	 * @return bool

@@ -342,6 +342,13 @@
 		target.fields = rows.map( function ( row ) {
 			return row.getAttribute( 'data-field' );
 		} );
+		// Columns used by checked metadata rows are not offered to form fields.
+		target.reserved = [];
+		Array.prototype.forEach.call( els.mapping.querySelectorAll( 'tr.skfss-map-meta' ), function ( row ) {
+			if ( row.querySelector( 'input[data-key="enabled"]' ).checked ) {
+				target.reserved.push( row.querySelector( 'input[data-key="column"]' ).value );
+			}
+		} );
 		showMessage( i18n.matching, 'info' );
 
 		request( 'skfss_get_headers', target )

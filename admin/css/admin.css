@@ -37,6 +37,7 @@
 .skfss-checks { margin: 0 0 8px 4px; }
 
 .skfss-block-label { display: block; margin: 4px 0; }
+.skfss-wrap .form-table fieldset label.skfss-block-label { display: block; margin: 4px 0 !important; }
 .skfss-columns { columns: 2 220px; }
 
 .skfss-wrap .skfss-cards { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
@@ -53,6 +54,7 @@
 .skfss-wrap .skfss-card h2 { margin-top: 0.5em; }
 .skfss-wrap .skfss-big-number { font-size: 32px; font-weight: 600; margin: 8px 0; }
 .skfss-wrap .skfss-steps li { margin-bottom: 6px; }
+.skfss-wrap .skfss-table-scroll { overflow-x: auto; }
 .skfss-wrap .skfss-list { list-style: disc; margin-left: 20px; }
 .skfss-wrap .skfss-disconnect-form { margin-top: 16px; }
 .skfss-wrap .skfss-logs .skfss-context { font-size: 12px; word-break: break-word; }

@@ -151,9 +151,23 @@ final class Sync_Service {
 		if ( is_wp_error( $worksheet ) ) {
 			return $worksheet;
 		}
-		$title = $worksheet['title'];
 
-		$headers = $this->sheets->get_header_row( $spreadsheet_id, $title );
+		// The header row decides which column every value goes to, so it is read fresh:
+		// an old copy would put values into the wrong columns after someone moved one.
+		$headers = $this->sheets->get_header_row( $spreadsheet_id, $worksheet['title'], true );
+		if ( is_wp_error( $headers ) && 'worksheet_missing' === $this->error_type( $headers ) ) {
+			// The tab was probably renamed since its name was cached. Look it up again by ID.
+			$worksheet = $this->sheets->find_worksheet( $spreadsheet_id, $integration->worksheet_id(), $integration->worksheet_name(), true );
+			if ( is_wp_error( $worksheet ) ) {
+				return $worksheet;
+			}
+			$headers = $this->sheets->get_header_row( $spreadsheet_id, $worksheet['title'], true );
+		}
+		if ( is_wp_error( $headers ) && 'rate_limited' === $this->error_type( $headers ) ) {
+			// Google's read limit is reached (many submissions at once): use the recent copy.
+			$cached  = $this->sheets->get_cached_header_row( $spreadsheet_id, $worksheet['title'] );
+			$headers = $cached ?? $headers;
+		}
 		if ( is_wp_error( $headers ) ) {
 			return $headers;
 		}
@@ -191,18 +205,32 @@ final class Sync_Service {
 			return $grown;
 		}
 
-		if ( $integration->is_newest_first() ) {
-			if ( empty( $headers ) ) {
-				// Row 1 stays reserved for headers even while it is empty, so the data
-				// still goes below it. Tell the administrator why row 1 is blank.
-				$this->logger->warning( 'header_row_empty', 'Newest-first is on but the worksheet has no header row, so row 1 was left empty for headers. Turn on "Automatically create missing headers" or type headers into row 1.', $context );
+		$newest_first = $integration->is_newest_first();
+		$sheet_empty  = false;
+		if ( ! $newest_first && empty( $headers ) ) {
+			// On an empty sheet an append would land in row 1 and be read as the header
+			// row by the next submission, so the first row is placed in row 2 instead.
+			$sheet_empty = $this->sheets->is_worksheet_empty( $spreadsheet_id, $worksheet['title'] );
+			if ( is_wp_error( $sheet_empty ) ) {
+				return $sheet_empty;
 			}
+		}
+
+		if ( empty( $headers ) && ( $newest_first || $sheet_empty ) ) {
+			// Row 1 stays reserved for headers even while it is empty, so the data
+			// still goes below it. Tell the administrator why row 1 is blank.
+			$this->logger->warning( 'header_row_empty', 'The worksheet has no header row, so row 1 was left empty for headers. Turn on "Automatically create missing headers" or type headers into row 1.', $context );
+		}
+
+		if ( $newest_first ) {
 			$written = $this->sheets->insert_row_at_top( $spreadsheet_id, $worksheet, $row, $this->top_rows_for( $integration, $worksheet ) );
+		} elseif ( $sheet_empty ) {
+			$written = $this->sheets->insert_row_at_top( $spreadsheet_id, $worksheet, $row, 1 );
 		} else {
 			$written = $this->sheets->append_row( $spreadsheet_id, $worksheet, $row );
 		}
 
-		if ( is_wp_error( $written ) && 'worksheet_missing' === ( $written->get_error_data()['error_type'] ?? '' ) ) {
+		if ( is_wp_error( $written ) && 'worksheet_missing' === $this->error_type( $written ) ) {
 			$this->sheets->invalidate_spreadsheet_cache( $spreadsheet_id );
 		}
 		return $written;
@@ -225,8 +253,8 @@ final class Sync_Service {
 			return $headers;
 		}
 
-		// The header row may come from a short-lived cache. Re-read it before writing
-		// so a column someone just added by hand is never overwritten.
+		// Read the header row again right before writing, so a column that someone (or
+		// another submission) just added is never overwritten.
 		$headers = $this->sheets->get_header_row( $spreadsheet_id, $worksheet['title'], true );
 		if ( is_wp_error( $headers ) ) {
 			return $headers;
@@ -249,6 +277,17 @@ final class Sync_Service {
 
 		$this->logger->debug( empty( $headers ) ? 'headers_created' : 'headers_added', 'Header cells written.', $context + array( 'columns' => $missing ) );
 		return array_merge( $headers, $missing );
+	}
+
+	/**
+	 * Machine-readable type of an error from the Google layer.
+	 *
+	 * @param WP_Error $error Error.
+	 * @return string
+	 */
+	private function error_type( WP_Error $error ): string {
+		$data = (array) $error->get_error_data();
+		return (string) ( $data['error_type'] ?? '' );
 	}
 
 	/**
@@ -346,7 +385,7 @@ final class Sync_Service {
 		if ( 0 === $matched ) {
 			return new WP_Error(
 				'skfss_no_matching_columns',
-				__( 'None of the mapped columns exist in the worksheet header row. Turn on "Create missing headers" or update the field mapping.', 'formsync-google-sheets-connector-contact-form-7' ),
+				__( 'None of the mapped columns exist in row 1 of the worksheet. Row 1 must contain the column headers. Turn on "Automatically create missing headers", or update row 1 or the field mapping.', 'formsync-google-sheets-connector-contact-form-7' ),
 				array(
 					'error_type'  => 'no_matching_columns',
 					'http_status' => 0,

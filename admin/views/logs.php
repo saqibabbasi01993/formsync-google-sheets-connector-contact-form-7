@@ -75,6 +75,7 @@ $skfss_base_args = '' !== $view['level'] ? array( 'level' => $view['level'] ) : 
 		<br class="clear" />
 	</div>
 
+	<div class="skfss-table-scroll">
 	<table class="widefat striped skfss-logs">
 		<thead>
 			<tr>
@@ -112,7 +113,7 @@ $skfss_base_args = '' !== $view['level'] ? array( 'level' => $view['level'] ) : 
 							?>
 							</span>
 						<?php else : ?>
-							&mdash;
+							-
 						<?php endif; ?>
 					</td>
 					<td>
@@ -124,7 +125,7 @@ $skfss_base_args = '' !== $view['level'] ? array( 'level' => $view['level'] ) : 
 						<?php endif; ?>
 					</td>
 					<td><code><?php echo esc_html( (string) $skfss_log->error_type ); ?></code></td>
-					<td><?php echo (int) $skfss_log->http_status > 0 ? esc_html( (string) (int) $skfss_log->http_status ) : '&mdash;'; ?></td>
+					<td><?php echo (int) $skfss_log->http_status > 0 ? esc_html( (string) (int) $skfss_log->http_status ) : '-'; ?></td>
 					<td><?php echo esc_html( (string) $skfss_log->message ); ?></td>
 					<td class="skfss-context">
 						<?php foreach ( $skfss_context as $skfss_key => $skfss_value ) : ?>
@@ -135,4 +136,5 @@ $skfss_base_args = '' !== $view['level'] ? array( 'level' => $view['level'] ) : 
 			<?php endforeach; ?>
 		</tbody>
 	</table>
+	</div>
 </div>

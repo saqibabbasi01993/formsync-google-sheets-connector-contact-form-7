@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       FormSync - Google Sheets Connector for Contact Form 7
- * Description:       Send Contact Form 7 submissions to Google Sheets through the official Google Sheets API, with per-form spreadsheet selection, field mapping and safe error logging.
- * Version:           1.2.2
+ * Description:       Saves Contact Form 7 entries to Google Sheets automatically. Pick a sheet for each form and choose which field goes in which column.
+ * Version:           1.2.2.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  contact-form-7
@@ -64,7 +64,7 @@ if ( defined( 'SKFSS_VERSION' ) || $skfss_legacy_active ) {
 }
 unset( $skfss_legacy_active );
 
-define( 'SKFSS_VERSION', '1.2.2' );
+define( 'SKFSS_VERSION', '1.2.2.1' );
 define( 'SKFSS_DB_VERSION', '1.0.0' );
 define( 'SKFSS_FILE', __FILE__ );
 define( 'SKFSS_PATH', plugin_dir_path( __FILE__ ) );

@@ -177,29 +177,22 @@ final class Submission_Handler {
 			$values[ 'field:' . $field['name'] ] = $this->normalize_value( $posted[ $field['name'] ] ?? '' );
 		}
 
-		// Only touch files and metadata that this integration actually sends.
+		// Only collect metadata that this integration actually sends.
 		$enabled = array();
 		foreach ( $integration->mapping() as $row ) {
 			if ( ! empty( $row['enabled'] ) && is_string( $row['source'] ?? null ) ) {
 				$enabled[ $row['source'] ] = true;
 			}
 		}
-		$auto = 'auto' === $integration->mapping_mode();
 
-		$needed_files = array_values(
-			array_filter(
-				$file_fields,
-				static function ( $name ) use ( $enabled, $auto ) {
-					return $auto || isset( $enabled[ 'field:' . $name ] );
-				}
-			)
-		);
-		if ( ! empty( $needed_files ) ) {
-			$mode  = $integration->file_mode();
-			$files = $this->files->get_files( $submission, $needed_files, 'filename' !== $mode );
-			foreach ( $files as $name => $entry ) {
-				$values[ 'field:' . $name ] = File_Handler::format( $entry, $mode );
-			}
+		// Files are resolved only when their cell is written. No public copy is made
+		// for a field that is not sent, for a duplicate, or while Google is not connected.
+		$mode = $integration->file_mode();
+		foreach ( $file_fields as $name ) {
+			$values[ 'field:' . $name ] = function () use ( $submission, $name, $mode ): string {
+				$files = $this->files->get_files( $submission, array( $name ), 'filename' !== $mode );
+				return File_Handler::format( $files[ $name ] ?? array(), $mode );
+			};
 		}
 
 		$meta_keys = array();

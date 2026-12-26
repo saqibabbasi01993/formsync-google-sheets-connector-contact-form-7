@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
 	<?php if ( empty( $view['integrations'] ) ) : ?>
 		<p><?php esc_html_e( 'No integrations yet.', 'formsync-google-sheets-connector-contact-form-7' ); ?></p>
 	<?php else : ?>
+		<div class="skfss-table-scroll">
 		<table class="widefat striped skfss-integrations">
 			<thead>
 				<tr>
@@ -65,11 +66,11 @@ defined( 'ABSPATH' ) || exit;
 								<a href="<?php echo esc_url( $skfss_item->spreadsheet_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( '' !== $skfss_item->spreadsheet_name() ? $skfss_item->spreadsheet_name() : __( 'Open spreadsheet', 'formsync-google-sheets-connector-contact-form-7' ) ); ?></a>
 								<br /><code class="skfss-small"><?php echo esc_html( $skfss_item->spreadsheet_id() ); ?></code>
 							<?php else : ?>
-								&mdash;
+								-
 							<?php endif; ?>
 						</td>
 						<td>
-							<?php echo esc_html( '' !== $skfss_item->worksheet_name() ? $skfss_item->worksheet_name() : '—' ); ?>
+							<?php echo esc_html( '' !== $skfss_item->worksheet_name() ? $skfss_item->worksheet_name() : '-' ); ?>
 							<?php if ( $skfss_item->is_newest_first() ) : ?>
 								<br /><span class="skfss-muted skfss-small"><?php esc_html_e( 'Newest first', 'formsync-google-sheets-connector-contact-form-7' ); ?></span>
 							<?php endif; ?>
@@ -82,7 +83,7 @@ defined( 'ABSPATH' ) || exit;
 								</span>
 							<?php endif; ?>
 						</td>
-						<td><?php echo esc_html( '' !== $skfss_item->last_submission_at() ? Admin::format_date( $skfss_item->last_submission_at() ) : '—' ); ?></td>
+						<td><?php echo esc_html( '' !== $skfss_item->last_submission_at() ? Admin::format_date( $skfss_item->last_submission_at() ) : '-' ); ?></td>
 						<td>
 							<?php if ( 'success' === $skfss_status ) : ?>
 								<span class="skfss-ok">&#10003; <?php esc_html_e( 'Successful', 'formsync-google-sheets-connector-contact-form-7' ); ?></span>
@@ -100,5 +101,6 @@ defined( 'ABSPATH' ) || exit;
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div>
 	<?php endif; ?>
 </div>

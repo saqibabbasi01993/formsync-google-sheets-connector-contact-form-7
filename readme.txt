@@ -2,43 +2,77 @@
 Contributors: skfreelancers, saqibabbasi
 Tags: contact form 7, google sheets, spreadsheet, cf7, integration
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: contact-form-7
-Stable tag: 1.2.2
+Stable tag: 1.2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send Contact Form 7 submissions to Google Sheets, with a spreadsheet, worksheet and field mapping for each form.
+Save Contact Form 7 entries to Google Sheets automatically. Pick a sheet for each form and choose which field goes in which column.
 
 == Description ==
 
-FormSync adds each successful Contact Form 7 submission as a new row in a Google Sheets worksheet you choose. Every form can use its own spreadsheet and worksheet.
+Someone fills in your contact form. A moment later, their answers are in your Google Sheet as a new row. That is what FormSync does.
 
-**Features**
+You no longer have to copy entries out of emails, and your team can work from a sheet they already know. Each form can have its own spreadsheet, so contact messages, quote requests and job applications stay apart.
 
-* A "Google Sheets" tab in the Contact Form 7 editor for each form.
-* Secure sign-in with a Google service account. The key file is validated, stored encrypted and never shown again.
-* Pick spreadsheets and worksheets from dropdowns, or enter a spreadsheet ID or link manually.
-* Automatic header row creation. Existing headers are never overwritten or reordered.
-* Optional "newest first" row order: each submission is inserted directly below the header row, so the latest entry is always on top. You can keep extra title rows (or the sheet's frozen rows) above new submissions.
-* Field mapping: automatic matching by name, or manual column names, per-field on/off and column ordering.
-* Optional metadata columns: submission date and time, IP address, user agent, page URL, post details, site details and logged-in user details. Nothing extra is collected unless you enable it.
-* Checkbox and multi-select values are stored as "Option A, Option B".
-* File fields: file name only, a link to a copy of the file, or both.
-* Formula-injection protection: values starting with =, +, -, @ or a tab/line break are stored as plain text.
-* A failed sync never breaks the form: visitors still see the normal success message and the failure is logged.
-* Duplicate protection: the same submission is never added twice to the same sheet.
-* Error Logs screen with safe diagnostic information only, plus an optional debug mode.
-* Connection tests for the Google account, spreadsheet and worksheet.
+= Watch the setup video =
+
+This video takes less than five minutes and shows the whole setup, from the Google account to the first entry in your sheet.
+
+https://www.youtube.com/watch?v=_lBr9Qohrec
+
+= What you can do with it =
+
+* **Give every form its own sheet.** You will find a new "Google Sheets" tab when you edit a form in Contact Form 7. Pick the spreadsheet and the worksheet from a list, or paste a link.
+* **Let it sort out the columns, or do it yourself.** FormSync looks at the first row of your sheet and matches it with your form fields. If a column is missing, it adds it for you. You can also type your own column names, change their order, and leave out fields you do not need.
+* **Put the newest entry on top.** Add new rows at the bottom, or right under your header row. If you keep title or note rows at the top of the sheet, they stay where they are.
+* **Add extra details.** Date and time are included by default. You can also add the page address, the visitor's IP address, the logged-in user and more. These extras stay off until you tick them.
+* **Handle uploaded files.** Save only the file name, or add a link to a copy of the file.
+* **See what went wrong.** If an entry could not be sent, the Error Logs screen tells you why in plain words.
+
+= What happens if Google is not available? =
+
+Your form keeps working. Visitors still see the normal "thank you" message and Contact Form 7 still sends its email. FormSync writes the problem to the Error Logs. It does not send that entry again later, so use the email to add the row by hand.
+
+= How to connect your Google Sheet =
+
+You do this once, and it takes about ten minutes. If you would rather watch than read, the video above shows the same steps. FormSync signs in with a "service account". Think of it as a helper with its own email address: it can only open the sheets you share with it. It belongs to your own Google account, so your entries go straight from your website to your sheet and never pass through us.
+
+**Part 1: Create the helper account in Google**
+
+1. **Create a project.** Open [this Google Cloud page](https://console.cloud.google.com/projectcreate) and sign in with your Google account. Type a project name, for example "My website", and click Create. Wait a moment, then check that the name of your new project is shown at the top of the page. If you see another name, click it and choose your project.
+2. **Turn on two services.** Open the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com) page and click Enable. Then open the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) page and click Enable there too. Sheets lets FormSync add rows. Drive is only used to show you a list of your sheets.
+3. **Create the service account.** In the Google Cloud menu, go to IAM & Admin > [Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) and click Create service account. Type a name, for example "formsync", and click Done. You can skip the optional steps about roles.
+4. **Download the key.** Click the email address of your new service account and open the Keys tab. Click Add key, then Create new key. Choose JSON and click Create. A small file is saved to your computer. You can only download it once, so keep it safe and treat it like a password.
+
+**Part 2: Connect your website**
+
+1. In WordPress, go to FormSync > Google Connection.
+2. Choose the JSON file and click Upload and connect.
+3. The screen now shows the email address of your service account. Copy it.
+
+**Part 3: Share your sheet**
+
+1. Open your Google Sheet and click Share.
+2. Paste the email address, choose Editor, and share it. This is the step people forget most often. Without it, FormSync cannot see your sheet.
+
+**Part 4: Connect your form**
+
+1. Go to Contact > Contact Forms, edit your form, and open the Google Sheets tab.
+2. Tick "Enable Google Sheets Integration", then pick your spreadsheet and worksheet.
+3. Click Save Settings and send a test entry from your website.
+
+Open your sheet and you will see your test entry as a new row.
 
 **Trademarks**
 
 FormSync is an independent plugin. It is not affiliated with, endorsed by or sponsored by Google LLC or the Contact Form 7 project. Google Sheets and Google Drive are trademarks of Google LLC. Contact Form 7 is developed by Takayuki Miyoshi. These names are used only to describe what the plugin works with.
 
-**What is never logged**
+**What the logs contain**
 
-Submitted values, passwords, file contents, the service-account private key and access tokens are never written to the logs. Logs only contain the form, spreadsheet, worksheet, error type, HTTP status, a message and field names.
+The logs only say which form and sheet had a problem, what kind of problem it was, and the names of the fields. What your visitors typed, their files and your Google key are never written to the logs.
 
 == External services ==
 
@@ -52,69 +86,95 @@ These services are provided by Google LLC: [Google Terms of Service](https://pol
 
 == Privacy ==
 
-Form submissions are sent to the Google spreadsheet you choose. Make sure your site's privacy policy tells visitors that their submissions are stored in Google Sheets.
+Form entries are sent to the Google spreadsheet you choose. Please mention in your privacy policy that you store them in Google Sheets.
 
-Metadata such as IP address, user agent or logged-in user details is only sent when you enable those columns for a form.
+Extra details such as the IP address, browser or logged-in user are only sent if you tick them for a form.
 
-When a file field uses a link option, a copy of each uploaded file is stored in `wp-content/uploads/skfss-uploads/` inside a folder with a random, unguessable name, and anyone with the link can open it. Choose "File name only" for sensitive documents.
+When a file field uses a link option, a copy of each uploaded file is stored in `wp-content/uploads/skfss-uploads/` inside a folder with a random, unguessable name, and anyone with the link can open it. For private documents, choose "File name only".
 
-The plugin keeps a record of synced submissions (a one-way hash, the integration and the status, no submitted values) for 90 days to prevent duplicate rows.
+To avoid duplicate rows, the plugin remembers for 90 days that an entry was sent. It stores a code that cannot be turned back into the entry, never the answers themselves.
 
 == Installation ==
 
-1. Install and activate Contact Form 7.
-2. Upload the plugin ZIP from Plugins → Add New → Upload Plugin, then activate it.
-3. Go to FormSync → Google Connection and follow the steps to create a Google Cloud project, enable the Google Sheets API and Google Drive API, create a service account and download its JSON key.
-4. Upload the JSON key and select Test Connection.
-5. Share your spreadsheet with the service-account email shown on the screen, with Editor access.
-6. Edit a contact form, open its "Google Sheets" tab, enable the integration, choose the spreadsheet and worksheet, review the field mapping and save the form.
+1. Make sure Contact Form 7 is installed and active.
+2. In WordPress, go to Plugins > Add Plugin, search for "FormSync", then install and activate it. You can also upload the ZIP file there.
+3. Go to FormSync > Google Connection and follow the steps on the screen. The same steps are explained under "How to connect your Google Sheet" in the description.
+4. Share your sheet with the email address shown on that screen, and give it Editor access.
+5. Edit a contact form, open its Google Sheets tab, tick the box to enable it, pick your sheet and save.
+6. Send a test entry and check your sheet.
 
 == Frequently Asked Questions ==
 
-= My spreadsheet does not appear in the list =
+= My spreadsheet is not in the list. What should I do? =
 
-Only spreadsheets shared with the service-account email are visible. Share the spreadsheet with that email as an Editor, then select Refresh. You can also switch to manual mode and paste the spreadsheet link.
+FormSync can only see sheets that you have shared with your service account. Open the sheet in Google, click Share, and add the email address shown under FormSync > Google Connection as an Editor. Then go back to your form and click Refresh. You can also paste the link to your sheet instead of using the list.
 
-= What happens if Google is down when someone submits a form? =
+= Google does not let me create a key. Why? =
 
-The visitor still sees the normal Contact Form 7 success message. The failure is recorded under FormSync → Error Logs and shown on the Integrations screen and in the form's Google Sheets tab. Google requests for one submission are limited to 15 seconds in total, so a slow or unreachable Google never keeps visitors waiting longer than that. Developers can change this with the `skfss_submission_time_budget` filter.
+Your organization is blocking it. Google does this by default for organizations created since May 2024, and some companies and schools switch it on themselves. Ask the person who manages your Google account to allow service account keys for your project. If you do not need a work account for this, create the project with a personal Google account instead.
+
+= Do I have to pay Google? =
+
+No. For normal website forms you can use the Google Sheets API and the Google Drive API free of charge.
+
+= What happens if Google is down when someone sends a form? =
+
+The visitor still sees the normal success message. You will find the problem under FormSync > Error Logs, on the Integrations screen and in the form's Google Sheets tab. FormSync waits 15 seconds at most, so a slow connection to Google never keeps your visitor waiting longer than that. Developers can change this time with the `skfss_submission_time_budget` filter.
 
 = Why do some cells start with an apostrophe? =
 
-Values that start with =, +, -, @ or a tab/line break are prefixed with an apostrophe so Google Sheets (and programs that open exported files) treat them as text instead of formulas. Plain phone numbers and signed numbers such as +44 20 7946 0000 are left unchanged.
+It is there for safety. If someone types something that starts with =, +, - or @, a spreadsheet could treat it as a formula. The apostrophe makes sure it stays plain text. Normal phone numbers such as +44 20 7946 0000 are left as they are.
 
-= Will the plugin change my existing header row? =
+= Will FormSync change the columns I already have? =
 
-No. If the worksheet already has headers, they are kept as they are. When "Automatically create missing headers" is on, only missing columns are added to the right.
+No. Your existing headers stay as they are. If "Automatically create missing headers" is on, FormSync only adds new columns to the right.
 
-= Can the newest submission appear at the top? =
+= Can I have the newest entry at the top? =
 
-Yes. In the form's Google Sheets tab, set Row order to "Insert below the header row (newest first)". Each new submission is then inserted as row 2 and older rows move down. Row 1 is reserved for headers and is never changed. You can set the default for newly configured forms under FormSync → Settings; forms that are already connected keep their current order until you change it.
+Yes. In the form's Google Sheets tab, go to Row order and choose "Insert below the header row (newest first)". Each new entry goes right under your header row and the older ones move down.
 
-If you have title or note rows under the header, set "Rows to keep at the top" in the same tab. For example, 3 keeps rows 1 to 3 in place and inserts each new submission in row 4. Choose "Same as the sheet's frozen rows" to follow whatever you freeze in Google Sheets (View → Freeze). Row 1 always holds the column headers used to match form fields.
+If you have title or note rows under the header, set "Rows to keep at the top". For example, 3 means that rows 1 to 3 stay in place and new entries go into row 4. You can also choose "Same as the sheet's frozen rows".
 
-The row is inserted and filled in a single Google Sheets request, so simultaneous submissions cannot overwrite each other. The new row takes its formatting from the data row below it, not from the header row. Because inserting shifts every row down, formulas elsewhere that point at fixed data rows (for example =B2) will follow the moved data; use whole-column ranges such as B2:B if you summarize the sheet.
+One tip: older rows move down each time, so a formula that points to one fixed cell, such as =B2, will move with it. For totals, use the whole column, such as B2:B.
 
 = What happens when I duplicate or import a form? =
 
-Duplicated or imported forms start without a Google Sheets integration, so two forms never write to the same sheet by accident. Existing integrations are only changed when you save a form from its own editor screen.
+The copy starts without a sheet, so two forms never write to the same place by accident. Open the Google Sheets tab of the new form to connect it.
 
-= I used an earlier build named "Sheets Sync for Contact Form 7" or "Form2Sheet". Will my settings carry over? =
+= I used "Sheets Sync for Contact Form 7" or "Form2Sheet" before. Do I have to start again? =
 
-Yes. FormSync uses the same settings, connection and integrations. Deactivate the old plugin, then activate FormSync. If both are active at the same time, FormSync stays inactive and shows a notice on the Plugins screen until one is deactivated. Do not use "Delete plugin data when plugin is uninstalled" while removing the old copy if you want to keep your settings.
+No. FormSync is the new name of the same plugin and uses the same settings. Deactivate the old one, then activate FormSync. If both are active, FormSync waits and shows a message on the Plugins screen. Before you delete the old plugin, make sure "Delete plugin data when plugin is uninstalled" is not ticked.
 
-= Does the plugin delete my data when I delete it? =
+= Will I lose my data if I delete the plugin? =
 
-Only if you enable "Delete plugin data when plugin is uninstalled" under FormSync → Settings. Contact forms and Google spreadsheets are never deleted.
+No, unless you tick "Delete plugin data when plugin is uninstalled" under FormSync > Settings. Your contact forms and your Google Sheets are never deleted.
 
 == Screenshots ==
 
-1. The Google Sheets tab in the Contact Form 7 editor.
-2. Google Connection screen with service-account setup steps.
-3. Integrations overview.
-4. Error Logs.
+1. The Google Sheets tab in a contact form. Turn it on and pick your sheet.
+2. Field mapping: choose which field goes in which column.
+3. Row order and file options for each form.
+4. The Google Connection screen with step by step instructions.
+5. Connected to Google, with a successful connection test.
+6. The dashboard shows your connection, connected forms and recent problems.
+7. All your connected forms in one list.
+8. The Error Logs tell you what went wrong and when.
+9. Settings for new forms, logs and clean-up.
 
 == Changelog ==
+
+= 1.2.2.1 (December 26, 2026) =
+* Tested with WordPress 7.2.
+* Fix: after columns were moved in the sheet, submissions could go to the wrong columns for up to 5 minutes. The header row is now read for every submission.
+* Fix: automatic matching could give a column to the wrong field (for example "your-name" to "First Name" when the form also has "first-name"). Exact matches now come first, and fields no longer share a column with checked metadata such as Submission Date.
+* Fix: with automatic headers off, the first submission to an empty sheet was written to row 1, and later submissions failed. Row 1 now stays free for your headers.
+* Fix: submissions could fail for some minutes after a worksheet tab was renamed.
+* Fix: the Integrations screen could stop with a critical error when a connected form no longer existed.
+* Privacy fix: no file copy is made any more for file fields that are not sent, for repeated submissions, or while Google is not connected.
+* Fix: in "File name and link" mode, a link could appear next to the wrong file name when one of several files could not be copied.
+* The tables on the Integrations and Error Logs screens now scroll on phones instead of widening the page.
+* The options on the Settings screen are listed one per line again.
+* Clearer texts in some messages and lists, and an easier setup guide with a video in the readme.
 
 = 1.2.2 =
 * Renamed to "FormSync - Google Sheets Connector for Contact Form 7". Settings, connections and integrations from the earlier "Sheets Sync for Contact Form 7" and "Form2Sheet" builds are kept.
@@ -135,6 +195,12 @@ Only if you enable "Delete plugin data when plugin is uninstalled" under FormSyn
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.2.1 =
+Tested with WordPress 7.2. Fixes wrong columns after moving sheet columns, failed submissions without headers or after renaming a tab, and a crash on the Integrations screen.
+
+= 1.2.2 =
+New name: FormSync. Settings, connections and integrations from earlier builds are kept.
 
 = 1.2.1 =
 Fixes "Add to the bottom" sometimes placing a submission at the top of the sheet. Recommended for all users.

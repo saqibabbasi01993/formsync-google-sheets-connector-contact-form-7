@@ -82,10 +82,8 @@ final class File_Handler {
 				}
 				$names[] = sanitize_file_name( wp_basename( $real ) );
 				if ( $need_urls ) {
-					$url = $this->persist( $real );
-					if ( '' !== $url ) {
-						$urls[] = $url;
-					}
+					// '' when no copy could be made, so names and links stay in step.
+					$urls[] = $this->persist( $real );
 				}
 			}
 
@@ -111,17 +109,16 @@ final class File_Handler {
 		$names = (array) ( $entry['names'] ?? array() );
 		$urls  = (array) ( $entry['urls'] ?? array() );
 
-		if ( 'url' === $mode ) {
-			return implode( ', ', ! empty( $urls ) ? $urls : $names );
-		}
-		if ( 'both' === $mode ) {
-			$parts = array();
-			foreach ( $names as $index => $file_name ) {
-				$parts[] = isset( $urls[ $index ] ) ? $file_name . ' (' . $urls[ $index ] . ')' : $file_name;
+		$parts = array();
+		foreach ( $names as $index => $file_name ) {
+			$url = (string) ( $urls[ $index ] ?? '' );
+			if ( '' === $url || 'filename' === $mode ) {
+				$parts[] = $file_name; // No link could be made: show the name instead.
+			} else {
+				$parts[] = 'url' === $mode ? $url : $file_name . ' (' . $url . ')';
 			}
-			return implode( ', ', $parts );
 		}
-		return implode( ', ', $names );
+		return implode( ', ', $parts );
 	}
 
 	/**

@@ -225,6 +225,45 @@ final class Google_Sheets_Service {
 	}
 
 	/**
+	 * Header row from the cache only, or null when it is not cached.
+	 *
+	 * @param string $spreadsheet_id Spreadsheet ID.
+	 * @param string $title          Worksheet title.
+	 * @return string[]|null
+	 */
+	public function get_cached_header_row( string $spreadsheet_id, string $title ): ?array {
+		$cached = get_transient( $this->cache_key( 'head', $spreadsheet_id . '|' . $title ) );
+		return is_array( $cached ) ? $cached : null;
+	}
+
+	/**
+	 * Whether a worksheet contains no values at all. Only needed for sheets without a
+	 * header row. Row 2 is read first, so a sheet with data costs one small request.
+	 *
+	 * @param string $spreadsheet_id Spreadsheet ID.
+	 * @param string $title          Worksheet title.
+	 * @return bool|WP_Error
+	 */
+	public function is_worksheet_empty( string $spreadsheet_id, string $title ) {
+		$sheet = self::quote_sheet( $title );
+		foreach ( array( $sheet . '!2:2', $sheet ) as $range ) {
+			$data = $this->http->request( 'GET', self::SHEETS_BASE . rawurlencode( $spreadsheet_id ) . '/values/' . rawurlencode( $range ) . '?majorDimension=ROWS', null, 'values_read' );
+			if ( is_wp_error( $data ) ) {
+				if ( $range !== $sheet && 'invalid_request' === ( $data->get_error_data()['error_type'] ?? '' ) ) {
+					continue; // The worksheet has a single row, so there is no row 2 to read.
+				}
+				return $data;
+			}
+			foreach ( (array) ( $data['values'] ?? array() ) as $row ) {
+				if ( '' !== implode( '', array_filter( (array) $row, 'is_scalar' ) ) ) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Writes header cells into row 1, starting at a 0-based column index. Only the
 	 * given cells are written, so existing headers are never overwritten.
 	 *

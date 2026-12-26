@@ -176,12 +176,22 @@ final class Ajax {
 			}
 		}
 
+		$reserved = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw_reserved = isset( $_POST['reserved'] ) && is_array( $_POST['reserved'] ) ? wp_unslash( $_POST['reserved'] ) : array();
+		foreach ( array_slice( $raw_reserved, 0, 50 ) as $column ) {
+			$column = is_scalar( $column ) ? sanitize_text_field( (string) $column ) : '';
+			if ( '' !== $column ) {
+				$reserved[] = $column;
+			}
+		}
+
 		$headers = array_map( 'strval', $headers );
 
 		wp_send_json_success(
 			array(
 				'headers'     => array_map( 'sanitize_text_field', $headers ),
-				'suggestions' => $this->mapper->suggest_mapping( array_values( array_unique( $fields ) ), $headers ),
+				'suggestions' => $this->mapper->suggest_mapping( array_values( array_unique( $fields ) ), $headers, $reserved ),
 			)
 		);
 	}

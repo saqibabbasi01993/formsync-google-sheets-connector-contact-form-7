@@ -105,7 +105,7 @@ $skfss_counts = $view['counts'];
 				<?php foreach ( $view['recent'] as $skfss_log ) : ?>
 					<tr>
 						<td><?php echo esc_html( Admin::format_date( (string) $skfss_log->created_at ) ); ?></td>
-						<td><?php echo esc_html( '' !== (string) $skfss_log->form_title ? (string) $skfss_log->form_title : ( (int) $skfss_log->form_id > 0 ? '#' . (int) $skfss_log->form_id : '—' ) ); ?></td>
+						<td><?php echo esc_html( '' !== (string) $skfss_log->form_title ? (string) $skfss_log->form_title : ( (int) $skfss_log->form_id > 0 ? '#' . (int) $skfss_log->form_id : '-' ) ); ?></td>
 						<td><?php echo esc_html( (string) $skfss_log->message ); ?></td>
 					</tr>
 				<?php endforeach; ?>
